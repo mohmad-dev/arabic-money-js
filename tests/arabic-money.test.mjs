@@ -734,3 +734,49 @@ describe("three-decimal Gulf currencies", () => {
     assert.equal(parseMoney("1.2 ألف SAR"), null);
   });
 });
+
+describe("prototype-lookup regression — inherited keys are not currencies", () => {
+  // Regression: `CURRENCIES[currency]` resolved Object.prototype members,
+  // so money(100, "constructor") was accepted as a currency.
+  const inheritedKeys = [
+    "constructor",
+    "toString",
+    "toLocaleString",
+    "hasOwnProperty",
+    "isPrototypeOf",
+    "propertyIsEnumerable",
+    "valueOf",
+    "__proto__",
+    "__defineGetter__",
+    "__defineSetter__",
+    "__lookupGetter__",
+    "__lookupSetter__",
+  ];
+
+  test("money() rejects every inherited Object.prototype key", () => {
+    for (const key of inheritedKeys) {
+      assert.throws(() => money(100, key), RangeError, key);
+      assert.throws(() => money(100, key), /Unsupported currency/, key);
+    }
+  });
+
+  test("other currency-taking entry points reject inherited keys too", () => {
+    for (const key of inheritedKeys) {
+      assert.throws(() => moneyFromAmount(1, key), RangeError, key);
+      assert.throws(() => formatMoney(100, { currency: key }), RangeError, key);
+      assert.throws(() => toMinorUnits(1, { currency: key }), RangeError, key);
+      assert.throws(
+        () => formatMoney({ minorUnits: 100, currency: key }),
+        RangeError,
+        key,
+      );
+    }
+  });
+
+  test("real currencies still work and Object.prototype is untouched", () => {
+    assert.deepEqual(money(100, "EGP"), { minorUnits: 100, currency: "EGP" });
+    assert.deepEqual(money(100, "QAR"), { minorUnits: 100, currency: "QAR" });
+    assert.equal({}.polluted, undefined);
+    assert.equal(Object.getPrototypeOf(CURRENCIES), Object.prototype);
+  });
+});

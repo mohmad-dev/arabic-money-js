@@ -183,10 +183,15 @@ export interface ToMinorUnitsOptions {
 /* ------------------------------------------------------------------ */
 
 function assertCurrency(currency: CurrencyCode): CurrencyInfo {
-  const info = (CURRENCIES as Record<string, CurrencyInfo>)[currency];
+  // Own-property check only: a plain `CURRENCIES[currency]` lookup would
+  // resolve inherited Object.prototype members ("constructor", "toString",
+  // "__proto__", ...) and wrongly accept them as currencies.
+  const info = Object.hasOwn(CURRENCIES, currency)
+    ? CURRENCIES[currency]
+    : undefined;
   if (!info) {
     throw new RangeError(
-      `Unsupported currency: ${String(currency)}. Expected one of EGP, SAR, AED, USD, KWD, BHD, OMR.`,
+      `Unsupported currency: ${String(currency)}. Expected one of EGP, SAR, AED, USD, KWD, BHD, OMR, QAR.`,
     );
   }
   return info;
