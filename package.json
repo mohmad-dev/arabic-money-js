@@ -6,7 +6,7 @@
   "bugs": {
     "url": "https://github.com/mohmad-dev/arabic-money-js/issues"
   },
-  "description": "Zero-dependency TypeScript library to format and parse money amounts in Arabic contexts (EGP, SAR, AED, USD) with western/eastern digits and exact integer minor units.",
+  "description": "Zero-dependency TypeScript library to format and parse money amounts in Arabic contexts (EGP, SAR, AED, USD, QAR, KWD, BHD, OMR) with western/eastern digits and exact integer minor units.",
   "devDependencies": {
     "typescript": "^5.7.0"
   },
@@ -55,7 +55,13 @@
     "typescript",
     "zero-dependencies",
     "esm",
-    "commonjs"
+    "commonjs",
+    "qar",
+    "kwd",
+    "bhd",
+    "omr",
+    "qatari-riyal",
+    "kuwaiti-dinar"
   ],
   "license": "MIT",
   "main": "./dist/cjs/index.js",
