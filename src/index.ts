@@ -7,7 +7,7 @@
  * `123456` minor units of EGP is 1,234.56 EGP.
  */
 
-export type CurrencyCode = "EGP" | "SAR" | "AED" | "USD" | "KWD" | "BHD" | "OMR";
+export type CurrencyCode = "EGP" | "SAR" | "AED" | "USD" | "KWD" | "BHD" | "OMR" | "QAR";
 
 /** `western` = 0123456789, `eastern` = ٠١٢٣٤٥٦٧٨٩ (Arabic-Indic). */
 export type DigitSystem = "western" | "eastern";
@@ -109,6 +109,16 @@ export const CURRENCIES: Readonly<Record<CurrencyCode, CurrencyInfo>> =
       nameEn: "Omani rial",
       minorNameAr: "بيسة",
       minorNameEn: "baisa",
+      symbolPosition: "after",
+    }),
+    QAR: Object.freeze({
+      code: "QAR",
+      exponent: 2,
+      symbol: "ر.ق",
+      nameAr: "ريال قطري",
+      nameEn: "Qatari riyal",
+      minorNameAr: "درهم",
+      minorNameEn: "dirham",
       symbolPosition: "after",
     }),
   });
@@ -781,6 +791,13 @@ const ALIASES: Alias[] = (
     // Qualified fils aliases are unambiguous; the unqualified ones stay AED.
     ["فلس كويتي", "KWD", "minor"],
     ["فلس بحريني", "BHD", "minor"],
+    // QAR — major
+    ["ريال قطري", "QAR", "major"],
+    ["ر.ق.", "QAR", "major"],
+    ["ر.ق", "QAR", "major"],
+    ["qar", "QAR", "major"],
+    // QAR — qualified minor unit
+    ["درهم قطري", "QAR", "minor"],
   ] as Array<[string, CurrencyCode, "major" | "minor"]>
 )
   .map(([text, currency, kind]) => ({ text, currency, kind }))
@@ -834,6 +851,31 @@ function findAliases(text: string): AliasMatch[] {
  * optional minor-unit phrase of the same currency). Amounts written as
  * Arabic words ("خمسة جنيه") are not supported.
  */
+function parseMajorAmount(
+  text: string,
+  currency: CurrencyCode,
+): DecimalParts | null {
+  if (currency === "QAR") {
+    const scale = COMPACT_SCALES.find(({ word }) =>
+      text.endsWith(` ${word}`),
+    );
+
+    if (scale) {
+      const number = text.slice(0, -scale.word.length).trim();
+      const parts = parseDecimalString(number);
+
+      if (!parts) return null;
+
+      return {
+        ...parts,
+        coefficient: parts.coefficient * 10n ** BigInt(scale.power),
+      };
+    }
+  }
+
+  return parseDecimalString(text);
+}
+
 export function parseMoney(
   input: string,
   options: ParseOptions = {},
@@ -902,7 +944,7 @@ export function parseMoney(
   };
 
   if (matches.length === 0) {
-    const parts = parseDecimalString(text);
+    const parts = parseMajorAmount(text, defaultCurrency);
     if (!parts || parts.sign < 0) return null;
     return toResult(roundMagnitude(parts, assertCurrency(defaultCurrency).exponent, defaultCurrency), defaultCurrency);
   }
@@ -910,7 +952,10 @@ export function parseMoney(
   if (matches.length === 1) {
     const match = matches[0] as AliasMatch;
     const rest = `${text.slice(0, match.start)} ${text.slice(match.end)}`.trim();
-    const parts = parseDecimalString(rest);
+    const parts =
+      match.kind === "major"
+        ? parseMajorAmount(rest, match.currency)
+        : parseDecimalString(rest);
     if (!parts || parts.sign < 0) return null;
     // A minor-unit phrase ("25 قرش") counts minor units directly.
     const minor =

@@ -2,7 +2,7 @@
 
 Zero-dependency TypeScript library to **format and parse money amounts in
 Arabic-speaking contexts** — Egyptian pounds, Saudi riyals, UAE dirhams,
-US dollars, Kuwaiti and Bahraini dinars, and Omani rials — with western (`0123`) or eastern Arabic-Indic (`٠١٢٣`) digits,
+US dollars, Qatari riyals, Kuwaiti and Bahraini dinars, and Omani rials — with western (`0123`) or eastern Arabic-Indic (`٠١٢٣`) digits,
 Arabic thousands/decimal separators (`٬` / `٫`), and exact integer
 minor-unit arithmetic (no floating-point money bugs).
 
@@ -16,7 +16,7 @@ types. No runtime dependencies.
 ## Core idea: integer minor units
 
 Amounts are stored as an integer count of minor units — piastres (قرش),
-halalas (هللة), fils (فلس), baisa (بيسة) or cents — never as a float:
+halalas (هللة), fils (فلس), baisa (بيسة), dirhams (درهم) or cents — never as a float:
 
 ```ts
 import { money, formatMoney } from "@mohmad-dev/arabic-money-js";
@@ -62,6 +62,7 @@ formatMoney(-123456, { currency: "AED", accounting: true }); // "(1,234.56 د.إ
 formatMoney(123456, { currency: "EGP", currencyDisplay: "code" }); // "1,234.56 EGP"
 formatMoney(123456, { currency: "EGP", currencyDisplay: "name" }); // "1,234.56 جنيه مصري"
 formatMoney(123456, { currency: "EGP", showFraction: "never" }); // "1,235 ج.م."
+formatMoney(123456, { currency: "QAR" }); // "1,234.56 ر.ق"
 ```
 
 Options: `digits` (`"western"` | `"eastern"`), `currencyDisplay`
@@ -145,6 +146,16 @@ parseMoney("1.234 KWD"); // { minorUnits: 1234, currency: "KWD" }
 parseMoney("١٢ دينار بحريني و٢٥ فلس"); // { minorUnits: 12025, currency: "BHD" }
 parseMoney("1.234 OMR"); // { minorUnits: 1234, currency: "OMR" }
 ```
+QAR supports both standard and compact amount parsing:
+
+```ts
+parseMoney("١٬٢٣٤٫٥٦ ر.ق"); // { minorUnits: 123456, currency: "QAR" }
+parseMoney("1.2 ألف ر.ق"); // { minorUnits: 120000, currency: "QAR" }
+```
+
+Compact parsing currently supports QAR. Because compact formatting may
+round amounts, parsing returns the displayed value rather than recovering
+the original precision.
 
 ## Arithmetic
 
@@ -182,14 +193,14 @@ Also available: `subtractMoney`, `divideMoney`, `negateMoney`,
 | `allocateMoney(money, ratios)` | Proportional shares (largest remainder) |
 | `compareMoney` / `equalsMoney` / `isZero` / `negateMoney` | Comparisons |
 | `convertDigits(text, to)` / `normalizeDigits(text)` | Digit-system conversion |
-| `CURRENCIES` | Metadata for EGP, SAR, AED, USD, KWD, BHD, OMR |
+| `CURRENCIES` | Metadata for EGP, SAR, AED, USD, QAR, KWD, BHD, OMR |
 
 Rounding modes everywhere: `"half-up"` (default, half away from zero),
 `"half-even"`, `"down"`, `"up"`, `"floor"`, `"ceil"`.
 
 ## Limitations
 
-- Currencies: EGP, SAR, AED, USD (2 fraction digits); KWD, BHD, OMR
+- Currencies: EGP, SAR, AED, USD, QAR (2 fraction digits); KWD, BHD, OMR
   (3 fraction digits). No exchange rates or cross-currency conversion —
   that is deliberately out of scope.
 - Amounts must fit in a safe integer of minor units

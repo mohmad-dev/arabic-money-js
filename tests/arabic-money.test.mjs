@@ -671,3 +671,66 @@ describe("three-decimal Gulf currencies", () => {
     assert.equal(toMinorUnits("1.234"), 123);
   });
 });
+
+  describe("Qatari riyal (QAR)", () => {
+  test("uses two fraction digits and the correct symbol", () => {
+    assert.equal(CURRENCIES.QAR.exponent, 2);
+    assert.equal(CURRENCIES.QAR.symbol, "ر.ق");
+    assert.equal(toMinorUnits("12.34", { currency: "QAR" }), 1234);
+    assert.equal(
+      formatMoney(123456, { currency: "QAR" }),
+      "1,234.56 ر.ق",
+    );
+    assert.equal(
+      formatMoney(123456, { currency: "QAR", digits: "eastern" }),
+      "١٬٢٣٤٫٥٦ ر.ق",
+    );
+  });
+
+  test("round-trips in both digit systems", () => {
+    for (const digits of ["western", "eastern"]) {
+      for (const currencyDisplay of ["symbol", "code", "name"]) {
+        for (const minorUnits of [0, 1, -1, 123456, -123456]) {
+          const value = money(minorUnits, "QAR");
+          const text = formatMoney(value, { digits, currencyDisplay });
+          assert.deepEqual(parseMoney(text), value);
+        }
+      }
+    }
+  });
+
+  test("recognizes qualified QAR aliases without changing SAR or AED", () => {
+    assert.deepEqual(parseMoney("12 QAR"), money(1200, "QAR"));
+    assert.deepEqual(parseMoney("12 ريال قطري"), money(1200, "QAR"));
+    assert.deepEqual(parseMoney("25 درهم قطري"), money(25, "QAR"));
+    assert.deepEqual(parseMoney("12 ريال"), money(1200, "SAR"));
+    assert.deepEqual(parseMoney("12 درهم"), money(1200, "AED"));
+    assert.equal(parseMoney("12 saleQAR"), null);
+  });
+    test("supports compact round-trips in both digit systems", () => {
+    const cases = [
+      [999, "9.99 ر.ق", "٩٫٩٩ ر.ق"],
+      [120000, "1.2 ألف ر.ق", "١٫٢ ألف ر.ق"],
+      [100000000, "1 مليون ر.ق", "١ مليون ر.ق"],
+      [100000000000, "1 مليار ر.ق", "١ مليار ر.ق"],
+    ];
+
+    for (const [minorUnits, western, eastern] of cases) {
+      for (const [digits, expected] of [
+        ["western", western],
+        ["eastern", eastern],
+      ]) {
+        const value = money(minorUnits, "QAR");
+        const text = formatMoney(value, {
+          notation: "compact",
+          digits,
+        });
+
+        assert.equal(text, expected);
+        assert.deepEqual(parseMoney(text), value);
+      }
+    }
+
+    assert.equal(parseMoney("1.2 ألف SAR"), null);
+  });
+});
