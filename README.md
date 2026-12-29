@@ -1,5 +1,7 @@
 # arabic-money-js
 
+[![npm version](https://img.shields.io/npm/v/%40mohmad-dev%2Farabic-money-js)](https://www.npmjs.com/package/@mohmad-dev/arabic-money-js) [![npm downloads](https://img.shields.io/npm/dm/%40mohmad-dev%2Farabic-money-js)](https://www.npmjs.com/package/@mohmad-dev/arabic-money-js) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 Zero-dependency TypeScript library to **format and parse money amounts in
 Arabic-speaking contexts** — Egyptian pounds, Saudi riyals, UAE dirhams,
 US dollars, Qatari riyals, Kuwaiti and Bahraini dinars, and Omani rials — with western (`0123`) or eastern Arabic-Indic (`٠١٢٣`) digits,
@@ -215,6 +217,20 @@ Rounding modes everywhere: `"half-up"` (default, half away from zero),
 npm install
 npm run typecheck
 npm test   # builds ESM + CJS, then runs the node:test suite
+```
+
+## Real-world integration: checkout totals
+
+```ts
+import { money, formatMoney, parseMoney } from "@mohmad-dev/arabic-money-js";
+
+// Keep totals as integer minor units end-to-end (no float rounding):
+const subtotal = money(123456, "EGP");           // 1,234.56 EGP
+formatMoney(subtotal);                            // "1,234.56 ج.م."
+formatMoney(subtotal, { digits: "eastern" });     // "١٬٢٣٤٫٥٦ ج.م."
+
+// Parse what a cashier/admin typed, in either digit system:
+parseMoney("١٬٢٣٤٫٥٦ ج.م.");                      // exact minor units back
 ```
 
 ## Related packages

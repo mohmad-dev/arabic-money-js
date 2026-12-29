@@ -32,7 +32,7 @@
     "CHANGELOG.md",
     "LICENSE"
   ],
-  "homepage": "https://github.com/mohmad-dev/arabic-money-js#readme",
+  "homepage": "https://www.npmjs.com/package/@mohmad-dev/arabic-money-js",
   "keywords": [
     "money",
     "currency",
@@ -61,7 +61,9 @@
     "bhd",
     "omr",
     "qatari-riyal",
-    "kuwaiti-dinar"
+    "kuwaiti-dinar",
+    "invoice",
+    "arabic-currency"
   ],
   "license": "MIT",
   "main": "./dist/cjs/index.js",
